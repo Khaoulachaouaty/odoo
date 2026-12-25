@@ -1,0 +1,52 @@
+// Style du tableau de bord anti-gaspillage
+$ga-violet: #5B3E96; $ga-ambre: #E3A245; $ga-vert: #2F7A5B; $ga-rouge: #C0504D; $ga-bleu: #2E86AB;
+$ga-encre: #1F1A33; $ga-fond: #F5F3F8; $ga-ligne: #E6E0F0;
+
+.ga_dash {
+    background: $ga-fond; padding: 20px 24px 32px; color: $ga-encre;
+    flex: 1 1 auto; min-height: 0; height: 100%; overflow-y: auto !important;
+    h1 { font-size: 26px; font-weight: 700; margin: 0; color: $ga-encre; }
+    .ga_entete { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 18px; }
+    .ga_surtitre { font-size: 12px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: $ga-violet; }
+    .ga_entete_droite { display: flex; gap: 12px; align-items: center; }
+    .ga_date { color: #6B6485; font-size: 13px; }
+    .ga_btn { background: $ga-violet; color: #fff; border-radius: 8px; font-weight: 600; &:hover { background: darken($ga-violet, 8%); color: #fff; } }
+
+    .ga_kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
+    .ga_kpi { position: relative; background: #fff; border-radius: 14px; padding: 14px 16px 12px; border-left: 6px solid $ga-violet;
+              box-shadow: 0 6px 18px -12px rgba(31, 26, 51, 0.35); min-width: 0; }
+    .ga_icone { position: absolute; right: 14px; top: 14px; font-size: 22px; opacity: 0.25; }
+    .ga_lib { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #6B6485; }
+    .ga_val { font-size: 26px; font-weight: 700; line-height: 1.2; margin-top: 4px; white-space: nowrap; small { font-size: 14px; font-weight: 600; } }
+    .ga_sous { font-size: 12px; color: #7A7392; margin-top: 2px; }
+    .ga_clic { cursor: pointer; transition: transform 0.15s; &:hover { transform: translateY(-2px); } }
+    .ga_k_violet { border-left-color: $ga-violet; .ga_val, .ga_icone { color: $ga-violet; } }
+    .ga_k_ambre { border-left-color: $ga-ambre; .ga_val, .ga_icone { color: darken($ga-ambre, 18%); } }
+    .ga_k_orange { border-left-color: #E07B39; .ga_val, .ga_icone { color: #C0621F; } }
+    .ga_k_vert { border-left-color: $ga-vert; .ga_val, .ga_icone { color: $ga-vert; } }
+    .ga_k_rouge { border-left-color: $ga-rouge; .ga_val, .ga_icone { color: $ga-rouge; } }
+    .ga_k_bleu { border-left-color: $ga-bleu; .ga_val, .ga_icone { color: $ga-bleu; } }
+
+    .ga_ligne { display: grid; gap: 14px; margin-bottom: 14px; }
+    .ga_l_21 { grid-template-columns: 2fr 1fr; }
+    .ga_l_111 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .ga_l_11 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .ga_carte { background: #fff; border-radius: 14px; padding: 14px 16px; box-shadow: 0 6px 18px -12px rgba(31, 26, 51, 0.35); min-width: 0; }
+    .ga_titre { font-size: 14px; font-weight: 700; margin-bottom: 10px; color: $ga-encre; display: flex; align-items: center; i { color: $ga-violet; } }
+    .ga_lien { margin-left: auto; font-size: 12px; font-weight: 600; color: $ga-violet; cursor: pointer; }
+    .ga_zone { position: relative; height: 240px; }
+
+    .ga_table { width: 100%; font-size: 13px; border-collapse: collapse;
+        th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: #6B6485; border-bottom: 2px solid $ga-ligne; padding: 6px 6px; }
+        td { border-bottom: 1px solid $ga-ligne; padding: 7px 6px; } }
+    .ga_gris { color: #8A83A0; }
+    .ga_badge { display: inline-block; border-radius: 20px; padding: 2px 10px; font-size: 12px; font-weight: 600; }
+    .ga_rouge { background: #F8DEDD; color: #9A2E2E; }
+    .ga_orange { background: #FCE7D2; color: #9A5212; }
+    .ga_vert { background: #DDF0E6; color: #2F7A5B; }
+
+    @media (max-width: 1200px) {
+        .ga_kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        .ga_l_21, .ga_l_111, .ga_l_11 { grid-template-columns: 1fr; }
+    }
+}

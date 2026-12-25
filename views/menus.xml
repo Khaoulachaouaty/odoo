@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_anti_gaspillage_root" name="Anti-Gaspillage" sequence="40"
+              web_icon="anti_gaspillage,static/description/icon.png"/>
+    <menuitem id="menu_anti_gaspillage_dashboard" name="Tableau de bord"
+              parent="menu_anti_gaspillage_root" action="action_anti_gaspillage_kpi" sequence="5"/>
+    <menuitem id="menu_anti_gaspillage_produits" name="Produits à écouler"
+              parent="menu_anti_gaspillage_root" action="action_anti_gaspillage" sequence="10"/>
+    <menuitem id="menu_anti_gaspillage_bilan" name="Bilan gaspillage"
+              parent="menu_anti_gaspillage_root" action="action_anti_gaspillage_bilan" sequence="15"/>
+    <menuitem id="menu_anti_gaspillage_previsions" name="Prévisions Big Data"
+              parent="menu_anti_gaspillage_root" action="action_prevision" sequence="20"/>
+</odoo>

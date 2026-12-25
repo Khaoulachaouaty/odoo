@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+<t t-name="anti_gaspillage.Dashboard">
+<div class="ga_dash o_action">
+<t t-set="d" t-value="state.data"/>
+<t t-set="k" t-value="d.kpi"/>
+    <div class="ga_entete">
+        <div>
+            <div class="ga_surtitre">Anti-gaspillage · Boulangerie</div>
+            <h1>Tableau de bord</h1>
+        </div>
+        <div class="ga_entete_droite">
+            <span class="ga_date"><i class="fa fa-calendar me-1"/>Aujourd'hui : <t t-esc="k.aujourdhui"/></span>
+            <button class="btn ga_btn" t-on-click="() => this.actualiser()"><i class="fa fa-refresh me-1"/>Actualiser</button>
+        </div>
+    </div>
+
+    <div class="ga_kpis">
+        <div class="ga_kpi ga_k_violet">
+            <i class="fa fa-cubes ga_icone"/><div class="ga_lib">Pièces en stock</div>
+            <div class="ga_val"><t t-esc="format(k.stock_dispo)"/></div><div class="ga_sous">produits vendables</div>
+        </div>
+        <div class="ga_kpi ga_k_orange ga_clic" t-on-click="() => this.ouvrir('anti_gaspillage.action_anti_gaspillage')">
+            <i class="fa fa-clock-o ga_icone"/><div class="ga_lib">Lots à écouler</div>
+            <div class="ga_val"><t t-esc="k.lots"/></div><div class="ga_sous">périment dans 2 jours ou moins</div>
+        </div>
+        <div class="ga_kpi ga_k_ambre">
+            <i class="fa fa-tags ga_icone"/><div class="ga_lib">Valeur à écouler</div>
+            <div class="ga_val"><t t-esc="format(k.valeur_a_ecouler, 3)"/> <small t-esc="k.devise"/></div><div class="ga_sous">au prix réduit</div>
+        </div>
+        <div class="ga_kpi ga_k_vert">
+            <i class="fa fa-money ga_icone"/><div class="ga_lib">CA du jour</div>
+            <div class="ga_val"><t t-esc="format(k.ca_jour, 3)"/> <small t-esc="k.devise"/></div><div class="ga_sous">hors taxes</div>
+        </div>
+        <div class="ga_kpi ga_k_bleu">
+            <i class="fa fa-shopping-cart ga_icone"/><div class="ga_lib">Commandes du jour</div>
+            <div class="ga_val"><t t-esc="k.commandes_jour"/></div><div class="ga_sous">confirmées</div>
+        </div>
+        <div class="ga_kpi ga_k_violet">
+            <i class="fa fa-line-chart ga_icone"/><div class="ga_lib">CA du mois</div>
+            <div class="ga_val"><t t-esc="format(k.ca_mois, 3)"/> <small t-esc="k.devise"/></div><div class="ga_sous"><t t-esc="k.commandes_mois"/> commandes</div>
+        </div>
+        <div class="ga_kpi ga_k_vert">
+            <i class="fa fa-leaf ga_icone"/><div class="ga_lib">Pièces sauvées</div>
+            <div class="ga_val"><t t-esc="format(k.sauvees)"/></div><div class="ga_sous">vendues à prix réduit : <t t-esc="format(k.valeur_sauvee, 3)"/> <t t-esc="k.devise"/></div>
+        </div>
+        <div class="ga_kpi ga_k_rouge">
+            <i class="fa fa-trash ga_icone"/><div class="ga_lib">Pièces jetées</div>
+            <div class="ga_val"><t t-esc="format(k.jetees)"/></div><div class="ga_sous">valeur perdue : <t t-esc="format(k.valeur_perdue, 3)"/> <t t-esc="k.devise"/></div>
+        </div>
+        <div class="ga_kpi ga_k_vert">
+            <i class="fa fa-recycle ga_icone"/><div class="ga_lib">Part sauvée</div>
+            <div class="ga_val"><t t-esc="(k.sauvees + k.jetees) ? format(100 * k.sauvees / (k.sauvees + k.jetees)) : 0"/> %</div><div class="ga_sous">des lots écoulés ou jetés</div>
+        </div>
+        <div class="ga_kpi ga_k_bleu ga_clic" t-on-click="() => this.ouvrir('anti_gaspillage.action_prevision')">
+            <i class="fa fa-industry ga_icone"/><div class="ga_lib">À préparer (Big Data)</div>
+            <div class="ga_val"><t t-esc="format(k.a_preparer)"/></div><div class="ga_sous">prévision du <t t-esc="k.date_prevision"/></div>
+        </div>
+    </div>
+
+    <div class="ga_ligne ga_l_21">
+        <div class="ga_carte"><div class="ga_titre"><i class="fa fa-area-chart me-2"/>Chiffre d'affaires des 30 derniers jours</div><div class="ga_zone"><canvas t-ref="ventes"/></div></div>
+        <div class="ga_carte"><div class="ga_titre"><i class="fa fa-pie-chart me-2"/>CA 2026 par catégorie</div><div class="ga_zone"><canvas t-ref="categories"/></div></div>
+    </div>
+
+    <div class="ga_ligne ga_l_111">
+        <div class="ga_carte"><div class="ga_titre"><i class="fa fa-trophy me-2"/>Top produits (CA 2026)</div><div class="ga_zone"><canvas t-ref="top"/></div></div>
+        <div class="ga_carte"><div class="ga_titre"><i class="fa fa-hourglass-half me-2"/>Pièces à écouler par jour de péremption</div><div class="ga_zone"><canvas t-ref="peremption"/></div></div>
+        <div class="ga_carte"><div class="ga_titre"><i class="fa fa-balance-scale me-2"/>Bilan : disponible, sauvé, jeté</div><div class="ga_zone"><canvas t-ref="bilan"/></div></div>
+    </div>
+
+    <div class="ga_ligne ga_l_11">
+        <div class="ga_carte">
+            <div class="ga_titre"><i class="fa fa-exclamation-triangle me-2"/>Lots les plus urgents
+                <a class="ga_lien" t-on-click="() => this.ouvrir('anti_gaspillage.action_anti_gaspillage')">Tout voir →</a></div>
+            <table class="ga_table">
+                <thead><tr><th>Produit</th><th>Lot</th><th class="text-end">Qté</th><th>Péremption</th><th class="text-end">Réduction</th><th class="text-end">Prix réduit</th></tr></thead>
+                <tbody>
+                    <t t-foreach="d.lots" t-as="l" t-key="l.id">
+                        <tr>
+                            <td><b t-esc="l.produit"/></td>
+                            <td class="ga_gris" t-esc="l.lot"/>
+                            <td class="text-end" t-esc="format(l.quantite)"/>
+                            <td><span t-attf-class="ga_badge {{ classeJours(l.jours) }}"><t t-esc="l.date"/> · <t t-esc="l.jours &lt;= 0 ? 'aujourd’hui' : (l.jours === 1 ? 'demain' : 'dans ' + l.jours + ' j')"/></span></td>
+                            <td class="text-end"><b t-if="l.reduction" t-esc="'−' + format(l.reduction) + ' %'"/><span t-else="" class="ga_gris">—</span></td>
+                            <td class="text-end"><t t-esc="format(l.prix, 3)"/> <t t-esc="k.devise"/></td>
+                        </tr>
+                    </t>
+                    <tr t-if="!d.lots.length"><td colspan="6" class="ga_gris">Aucun lot à écouler pour le moment.</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="ga_carte"><div class="ga_titre"><i class="fa fa-bar-chart me-2"/>Prévision Big Data : quantité cible et stock Odoo</div><div class="ga_zone"><canvas t-ref="prevision"/></div></div>
+    </div>
+</div>
+</t>
+</templates>

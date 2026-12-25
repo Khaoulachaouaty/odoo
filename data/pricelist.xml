@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Liste de prix utilisée pour vendre les produits à prix réduit -->
+    <record id="pricelist_anti_gaspillage" model="product.pricelist">
+        <field name="name">Promotions anti-gaspillage</field>
+        <field name="sequence">50</field>
+    </record>
+    <!-- Active l'option « Listes de prix » pour pouvoir la choisir dans un devis -->
+    <function model="anti.gaspillage" name="_activer_listes_de_prix"/>
+</odoo>

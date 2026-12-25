@@ -1,0 +1,25 @@
+// Tableau de bord anti-gaspillage : chaque bloc s'adapte à la largeur de sa colonne.
+// Odoo impose par défaut 1200 px minimum par bloc (avec défilement horizontal) :
+// on retire ce minimum pour éviter de faire défiler et de couper les graphiques.
+.o_dashboard .o-dashboard-column {
+    overflow-x: hidden;
+}
+.o_dashboard .o-dashboard-action > .o_view_controller .o_content > .o_renderer {
+    min-width: 0;
+}
+.o_dashboard .o-dashboard-action .o_graph_canvas_container {
+    min-width: 0;
+    overflow: hidden;
+}
+// Graphiques moins hauts et boutons de vue masqués : tout tient sur un écran
+.o_dashboard .o-dashboard-action > .o_view_controller .o_graph_renderer canvas {
+    height: 210px !important;
+}
+.o_dashboard .o-dashboard-action .o_graph_renderer > .d-flex:first-child,
+.o_dashboard .o-dashboard-action .o_pivot_buttons {
+    display: none !important;
+}
+.o_dashboard .o-dashboard-action > .o_view_controller .o_content {
+    max-height: 340px;
+    overflow: auto;
+}

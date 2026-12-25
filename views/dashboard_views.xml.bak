@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ============================================================
+         Tableau de bord Odoo (module « board » d'Odoo Community)
+         Il regroupe sur un seul écran des vues déjà existantes :
+         listes, graphiques et tableaux croisés.
+         ============================================================ -->
+
+    <!-- Liste courte des prévisions Big Data, pour le tableau de bord -->
+    <record id="view_dash_prevision_tree" model="ir.ui.view">
+        <field name="name">anti.gaspillage.prevision.dashboard.tree</field>
+        <field name="model">anti.gaspillage.prevision</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <tree string="Prévisions Big Data">
+                <field name="date" string="Date"/>
+                <field name="article" string="Produit"/>
+                <field name="prevision" string="Demande prévue"/>
+                <field name="stock_odoo" string="Stock Odoo"/>
+                <field name="a_preparer_odoo" string="À préparer"/>
+                <field name="production_id" string="OF"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Liste courte des lots, pour le tableau de bord -->
+    <record id="view_dash_lots_tree" model="ir.ui.view">
+        <field name="name">anti.gaspillage.dashboard.tree</field>
+        <field name="model">anti.gaspillage</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <tree string="Lots à écouler"
+                  decoration-danger="days_to_expiry &lt;= 0"
+                  decoration-warning="days_to_expiry == 1">
+                <field name="product_id"/>
+                <field name="quantity" string="Qté" sum="Total"/>
+                <field name="expiration_date" string="Péremption"/>
+                <field name="days_to_expiry" string="Jours"/>
+                <field name="discount" string="Réduc. %"/>
+                <field name="price" string="Prix réduit"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Actions utilisées par les blocs du tableau de bord -->
+    <record id="action_dash_lots" model="ir.actions.act_window">
+        <field name="name">Lots à écouler</field>
+        <field name="res_model">anti.gaspillage</field>
+        <field name="view_mode">tree,form</field>
+        <field name="view_id" ref="view_dash_lots_tree"/>
+    </record>
+
+    <record id="action_dash_bilan" model="ir.actions.act_window">
+        <field name="name">Bilan vendu / jeté</field>
+        <field name="res_model">anti.gaspillage</field>
+        <field name="view_mode">graph,pivot,tree,form</field>
+    </record>
+
+    <record id="action_dash_previsions" model="ir.actions.act_window">
+        <field name="name">Prévisions Big Data</field>
+        <field name="res_model">anti.gaspillage.prevision</field>
+        <field name="view_mode">tree,form</field>
+        <field name="view_id" ref="view_dash_prevision_tree"/>
+    </record>
+
+    <record id="action_dash_ventes" model="ir.actions.act_window">
+        <field name="name">Ventes Odoo</field>
+        <field name="res_model">sale.report</field>
+        <field name="view_mode">graph,pivot</field>
+    </record>
+
+    <!-- Le tableau de bord : 3 colonnes, 6 blocs -->
+    <record id="view_anti_gaspillage_dashboard" model="ir.ui.view">
+        <field name="name">anti.gaspillage.dashboard</field>
+        <field name="model">board.board</field>
+        <field name="arch" type="xml">
+            <form string="Tableau de bord anti-gaspillage">
+                <board style="1-1-1">
+                    <column>
+                        <action name="%(action_dash_lots)d" view_mode="list"
+                                string="Lots à écouler (le plus urgent en haut)"
+                                domain="[('state', '=', 'available')]"/>
+                        <action name="%(action_dash_bilan)d" view_mode="graph"
+                                string="Bilan : vendu, périmé ou jeté (quantités)"
+                                context="{'graph_measure': 'quantity', 'graph_mode': 'pie', 'graph_groupbys': ['state']}"/>
+                    </column>
+                    <column>
+                        <action name="%(action_dash_previsions)d" view_mode="list"
+                                string="Prévisions Big Data : quoi préparer"/>
+                        <action name="%(action_dash_bilan)d" view_mode="graph"
+                                string="Valeur à écouler par produit"
+                                domain="[('state', '=', 'available')]"
+                                context="{'graph_measure': 'total_value', 'graph_mode': 'bar', 'graph_groupbys': ['product_id'], 'graph_order': 'DESC'}"/>
+                    </column>
+                    <column>
+                        <action name="%(action_dash_ventes)d" view_mode="graph"
+                                string="Ventes Odoo 2026 par jour (quantités)"
+                                domain="[('date', '&gt;=', '2026-01-01 00:00:00'), ('state', '=', 'sale')]"
+                                context="{'graph_measure': 'product_uom_qty', 'graph_mode': 'line', 'graph_groupbys': ['date:day']}"/>
+                        <action name="%(action_dash_ventes)d" view_mode="graph"
+                                string="Produits les plus vendus en 2026"
+                                domain="[('date', '&gt;=', '2026-01-01 00:00:00'), ('state', '=', 'sale')]"
+                                context="{'graph_measure': 'product_uom_qty', 'graph_mode': 'bar', 'graph_groupbys': ['product_id'], 'graph_order': 'DESC'}"/>
+                    </column>
+                </board>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_anti_gaspillage_dashboard" model="ir.actions.act_window">
+        <field name="name">Tableau de bord</field>
+        <field name="res_model">board.board</field>
+        <field name="view_mode">form</field>
+        <field name="usage">menu</field>
+        <field name="context">{'disable_toolbar': True}</field>
+        <field name="view_id" ref="view_anti_gaspillage_dashboard"/>
+    </record>
+</odoo>

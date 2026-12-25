@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Liste -->
+    <record id="view_anti_gaspillage_tree" model="ir.ui.view">
+        <field name="name">anti.gaspillage.tree</field>
+        <field name="model">anti.gaspillage</field>
+        <field name="arch" type="xml">
+            <tree string="Produits à écouler"
+                  decoration-danger="state == 'available' and days_to_expiry &lt;= 0"
+                  decoration-warning="state == 'available' and days_to_expiry == 1"
+                  decoration-muted="state != 'available'">
+                <header>
+                    <button name="action_import_from_stock" type="object" display="always"
+                            string="Charger depuis le stock" class="btn-primary"/>
+                    <button name="action_refresh" type="object" display="always" string="Mettre à jour (péremption)"/>
+                    <button name="action_apply_price" type="object" string="Appliquer le prix réduit"/>
+                </header>
+                <field name="product_id"/>
+                <field name="lot_id" optional="show"/>
+                <field name="quantity" sum="Total"/>
+                <field name="uom_id" optional="hide"/>
+                <field name="expiration_date"/>
+                <field name="days_to_expiry"/>
+                <field name="original_price" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                <field name="discount"/>
+                <field name="price" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                <field name="total_value" sum="Total" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                <field name="price_published" string="En vente au prix réduit" widget="boolean"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'sold'"
+                       decoration-info="state == 'available'"
+                       decoration-danger="state in ('expired', 'scrapped')"/>
+                <field name="valeur_vendue" sum="Total" optional="hide"/>
+                <field name="valeur_jetee" sum="Total" optional="hide"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Formulaire -->
+    <record id="view_anti_gaspillage_form" model="ir.ui.view">
+        <field name="name">anti.gaspillage.form</field>
+        <field name="model">anti.gaspillage</field>
+        <field name="arch" type="xml">
+            <form string="Produit à écouler">
+                <header>
+                    <button name="action_apply_price" type="object" string="Appliquer le prix réduit"
+                            class="btn-primary" invisible="state != 'available' or price_published or discount == 0"/>
+                    <button name="action_remove_price" type="object" string="Retirer le prix réduit"
+                            invisible="not price_published"/>
+                    <button name="action_mark_sold" type="object" string="Marquer vendu"
+                            invisible="state != 'available'"/>
+                    <button name="action_mark_expired" type="object" string="Marquer périmé"
+                            invisible="state != 'available'"/>
+                    <button name="action_scrap" type="object" string="Mettre au rebut" class="btn-danger"
+                            invisible="scrap_id or not (state == 'expired' or (state == 'available' and days_to_expiry &lt; 0))"
+                            confirm="Sortir cette quantité du stock Odoo (rebut) ? Cette opération ne peut pas être annulée."/>
+                    <button name="action_reset" type="object" string="Remettre disponible"
+                            invisible="state == 'available' or scrap_id"/>
+                    <field name="state" widget="statusbar" statusbar_visible="available,sold,expired,scrapped"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group string="Produit">
+                            <field name="product_id"/>
+                            <field name="lot_id" context="{'default_product_id': product_id}"/>
+                            <field name="quantity"/>
+                            <field name="uom_id"/>
+                        </group>
+                        <group string="Péremption et prix">
+                            <field name="expiration_date"/>
+                            <field name="days_to_expiry"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="original_price" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                            <field name="discount"/>
+                            <field name="price" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                            <field name="total_value" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                            <field name="price_published" readonly="1"/>
+                            <field name="scrap_id" invisible="not scrap_id"/>
+                        </group>
+                    </group>
+                    <div class="text-muted">
+                        Règle automatique : -50 % le jour de la péremption, -30 % la veille, -20 % deux jours avant.
+                        « Appliquer le prix réduit » le rend effectif dans les ventes (liste de prix « Promotions anti-gaspillage »).
+                    </div>
+                    <field name="note" placeholder="Remarque (don à une association, vente en panier anti-gaspi...)"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Recherche / filtres -->
+    <record id="view_anti_gaspillage_search" model="ir.ui.view">
+        <field name="name">anti.gaspillage.search</field>
+        <field name="model">anti.gaspillage</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="product_id"/>
+                <field name="lot_id"/>
+                <filter name="available" string="Disponible" domain="[('state', '=', 'available')]"/>
+                <filter name="sold" string="Vendu" domain="[('state', '=', 'sold')]"/>
+                <filter name="expired" string="Périmé" domain="[('state', '=', 'expired')]"/>
+                <filter name="scrapped" string="Jeté (rebut)" domain="[('state', '=', 'scrapped')]"/>
+                <separator/>
+                <filter name="discounted" string="Avec réduction" domain="[('discount', '>', 0)]"/>
+                <filter name="published" string="En vente au prix réduit" domain="[('price_published', '=', True)]"/>
+                <group expand="0" string="Regrouper par">
+                    <filter name="group_state" string="État" context="{'group_by': 'state'}"/>
+                    <filter name="group_product" string="Produit" context="{'group_by': 'product_id'}"/>
+                    <filter name="group_date" string="Date de péremption" context="{'group_by': 'expiration_date:day'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Graphique -->
+    <record id="view_anti_gaspillage_graph" model="ir.ui.view">
+        <field name="name">anti.gaspillage.graph</field>
+        <field name="model">anti.gaspillage</field>
+        <field name="arch" type="xml">
+            <graph string="Valeur à écouler" type="bar">
+                <field name="state"/>
+                <field name="total_value" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="view_anti_gaspillage_pivot" model="ir.ui.view">
+        <field name="name">anti.gaspillage.pivot</field>
+        <field name="model">anti.gaspillage</field>
+        <field name="arch" type="xml">
+            <pivot string="Bilan anti-gaspillage">
+                <field name="product_id" type="row"/>
+                <field name="state" type="col"/>
+                <field name="quantity" type="measure"/>
+                <field name="quantite_sauvee" type="measure"/>
+                <field name="quantite_jetee" type="measure"/>
+                <field name="valeur_vendue" type="measure"/>
+                <field name="valeur_jetee" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="action_anti_gaspillage_bilan" model="ir.actions.act_window">
+        <field name="name">Bilan : vendu à prix réduit / jeté</field>
+        <field name="res_model">anti.gaspillage</field>
+        <field name="view_mode">pivot,graph,tree,form</field>
+    </record>
+
+    <record id="action_anti_gaspillage" model="ir.actions.act_window">
+        <field name="name">Produits à écouler</field>
+        <field name="res_model">anti.gaspillage</field>
+        <field name="view_mode">tree,form,graph,pivot</field>
+        <field name="context">{'search_default_available': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Aucun produit à écouler</p>
+            <p>Clique sur « Charger depuis le stock » pour ajouter les lots qui périment bientôt,
+               ou crée une ligne à la main.</p>
+        </field>
+    </record>
+</odoo>
